@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FuelDrop - Online Fuel Delivery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fuel-card {
+            transition: all 0.3s ease;
+        }
+        
+        .fuel-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .otp-input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="fixed inset-0 bg-white z-50 flex items-center justify-center">
+        <div class="w-full max-w-md p-6">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">FuelDrop</h1>
+                <p class="text-gray-600 mt-2">Fuel delivered wherever you are</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email or Phone Number</label>
+                    <input type="text" id="loginInput" placeholder="Enter email or phone number" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="passwordInput" placeholder="Enter your password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <button onclick="sendOTP()" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all">
+                    Send OTP
+                </button>
+                
+                <div class="text-center">
+                    <a href="#" class="text-blue-600 text-sm">Forgot Password?</a>
+                </div>
+                
+                <div class="text-center pt-4">
+                    <p class="text-gray-600 text-sm">Don't have an account? <a href="#" class="text-blue-600 font-semibold">Sign Up</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTP Verification Screen -->
+    <div id="otpScreen" class="fixed inset-0 bg-white z-50 flex items-center justify-center hidden">
+        <div class="w-full max-w-md p-6">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Enter OTP</h2>
+                <p class="text-gray-600 mt-2">We've sent a 4-digit code to your phone</p>
+                <p class="text-sm text-blue-600 mt-1" id="otpSentTo"></p>
+            </div>
+            
+            <div class="space-y-6">
+                <div class="flex justify-center space-x-3">
+                    <input type="text" maxlength="1" class="otp-input border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="moveToNext(this, 1)">
+                    <input type="text" maxlength="1" class="otp-input border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="moveToNext(this, 2)">
+                    <input type="text" maxlength="1" class="otp-input border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="moveToNext(this, 3)">
+                    <input type="text" maxlength="1" class="otp-input border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="moveToNext(this, 4)">
+                </div>
+                
+                <button onclick="verifyOTP()" class="w-full bg-gradient-to-r from-green-500 to-blue-500 text-white py-3 rounded-lg font-semibold hover:from-green-600 hover:to-blue-600 transition-all">
+                    Verify OTP
+                </button>
+                
+                <div class="text-center">
+                    <p class="text-gray-600 text-sm">Didn't receive code? <button onclick="resendOTP()" class="text-blue-600 font-semibold">Resend OTP</button></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Options Modal -->
+    <div id="paymentModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl w-full max-w-md slide-up">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Payment Options</h3>
+                        <button onclick="hidePaymentModal()" class="p-2 hover:bg-gray-100 rounded-full">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <button onclick="selectPayment('online')" class="w-full flex items-center space-x-4 p-4 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors">
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                                </svg>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-semibold text-gray-800">Online Payment</p>
+                                <p class="text-sm text-gray-500">Pay with UPI, Card, or Net Banking</p>
+                            </div>
+                        </button>
+                        
+                        <button onclick="selectPayment('cash')" class="w-full flex items-center space-x-4 p-4 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-semibold text-gray-800">Cash on Delivery</p>
+                                <p class="text-sm text-gray-500">Pay when fuel is delivered</p>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600">Subtotal:</span>
+                            <span class="font-semibold" id="paymentSubtotal">₹825</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600">Delivery Fee:</span>
+                            <span class="font-semibold">₹50</span>
+                        </div>
+                        <div class="border-t pt-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-lg font-bold">Total:</span>
+                                <span class="text-lg font-bold text-blue-600" id="paymentTotal">₹875</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Address Modal -->
+    <div id="addAddressModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl w-full max-w-md slide-up">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Add New Address</h3>
+                        <button onclick="hideAddressModal()" class="p-2 hover:bg-gray-100 rounded-full">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                            <input type="text" id="addressName" placeholder="Enter your name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Address Location</label>
+                            <textarea id="addressLocation" placeholder="Enter complete address" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                            <input type="tel" id="addressPhone" placeholder="Enter phone number" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Address Type</label>
+                            <div class="flex space-x-3">
+                                <button onclick="selectAddressType('home')" class="flex-1 py-2 px-4 border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500" id="homeTypeBtn">
+                                    🏠 Home
+                                </button>
+                                <button onclick="selectAddressType('work')" class="flex-1 py-2 px-4 border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500" id="workTypeBtn">
+                                    🏢 Work
+                                </button>
+                                <button onclick="selectAddressType('other')" class="flex-1 py-2 px-4 border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500" id="otherTypeBtn">
+                                    📍 Other
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button onclick="saveAddress()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                            Save Address
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-sm sticky top-0 z-40">
+            <div class="max-w-md mx-auto px-4 py-3">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-800">FuelDrop</h1>
+                            <p class="text-xs text-gray-500">Wherever you are</p>
+                        </div>
+                    </div>
+                    <button onclick="showMenu()" class="p-2 hover:bg-gray-100 rounded-full">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Search fuel stations, locations..." class="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="showSearchSuggestions()" onfocus="showSearchSuggestions()">
+                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    
+                    <!-- Search Suggestions -->
+                    <div id="searchSuggestions" class="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 z-50 hidden">
+                        <div class="p-2">
+                            <div class="text-xs text-gray-500 font-semibold mb-2 px-2">FUEL STATIONS NEAR YOU</div>
+                            <div class="space-y-1">
+                                <button onclick="selectStation('Shell Petrol Station')" class="w-full flex items-center space-x-3 p-2 hover:bg-gray-100 rounded-lg text-left">
+                                    <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-sm">Shell Petrol Station</p>
+                                        <p class="text-xs text-gray-500">0.5 km away • Open 24/7</p>
+                                    </div>
+                                </button>
+                                
+                                <button onclick="selectStation('HP Fuel Station')" class="w-full flex items-center space-x-3 p-2 hover:bg-gray-100 rounded-lg text-left">
+                                    <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-sm">HP Fuel Station</p>
+                                        <p class="text-xs text-gray-500">0.8 km away • Open until 10 PM</p>
+                                    </div>
+                                </button>
+                                
+                                <button onclick="selectStation('Indian Oil Station')" class="w-full flex items-center space-x-3 p-2 hover:bg-gray-100 rounded-lg text-left">
+                                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-sm">Indian Oil Station</p>
+                                        <p class="text-xs text-gray-500">1.2 km away • Open 24/7</p>
+                                    </div>
+                                </button>
+                                
+                                <button onclick="selectStation('Bharat Petroleum')" class="w-full flex items-center space-x-3 p-2 hover:bg-gray-100 rounded-lg text-left">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-sm">Bharat Petroleum</p>
+                                        <p class="text-xs text-gray-500">1.5 km away • Open until 11 PM</p>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="max-w-md mx-auto pb-20">
+            <!-- Home Page -->
+            <div id="homePage" class="p-4">
+                <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-6 text-white mb-6">
+                    <h2 class="text-xl font-bold mb-2">Welcome to FuelDrop!</h2>
+                    <p class="text-blue-100">Get fuel delivered to your location quickly and safely</p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <button onclick="showPage('petrolPage')" class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-all">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-semibold text-gray-800">Petrol</h3>
+                        <p class="text-sm text-gray-500 mt-1">Premium Quality</p>
+                    </button>
+                    
+                    <button onclick="showPage('dieselPage')" class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-all">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-semibold text-gray-800">Diesel</h3>
+                        <p class="text-sm text-gray-500 mt-1">High Performance</p>
+                    </button>
+                </div>
+                
+                <div class="bg-white rounded-xl p-4 shadow-sm">
+                    <h3 class="font-semibold text-gray-800 mb-3">Recent Orders</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-medium text-sm">Petrol - 20L</p>
+                                <p class="text-xs text-gray-500">Delivered yesterday</p>
+                            </div>
+                            <span class="text-green-600 text-sm font-semibold">₹1,640</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Petrol Page -->
+            <div id="petrolPage" class="hidden p-4">
+                <div class="flex items-center mb-6">
+                    <button onclick="showPage('homePage')" class="p-2 hover:bg-gray-100 rounded-full mr-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Petrol</h2>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Petrol Product 1 -->
+                    <div class="bg-white rounded-xl shadow-sm fuel-card">
+                        <div class="aspect-video bg-gradient-to-br from-red-400 to-red-600 rounded-t-xl flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <svg class="w-16 h-16 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                <p class="text-sm opacity-90">Premium Petrol</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg text-gray-800 mb-2">Premium Petrol 95</h3>
+                            <p class="text-2xl font-bold text-red-600 mb-4">₹82.50 <span class="text-sm text-gray-500 font-normal">/liter</span></p>
+                            
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Quantity (Liters)</label>
+                                <div class="flex items-center space-x-3">
+                                    <button onclick="decreaseQuantity('petrol1')" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                        </svg>
+                                    </button>
+                                    <input type="number" id="petrol1Qty" value="10" min="1" max="100" class="w-20 text-center border border-gray-300 rounded-lg py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <button onclick="increaseQuantity('petrol1')" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="mt-2 p-2 bg-gray-50 rounded-lg">
+                                    <p class="text-sm text-gray-600">Total Price: <span id="petrol1Total" class="font-semibold text-gray-800">₹825</span></p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button onclick="orderNow('petrol1')" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                    Order Now
+                                </button>
+                                <button onclick="addToCart('petrol1')" class="flex-1 bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Petrol Product 2 -->
+                    <div class="bg-white rounded-xl shadow-sm fuel-card">
+                        <div class="aspect-video bg-gradient-to-br from-blue-400 to-blue-600 rounded-t-xl flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <svg class="w-16 h-16 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                <p class="text-sm opacity-90">Super Petrol</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg text-gray-800 mb-2">Super Petrol 98</h3>
+                            <p class="text-2xl font-bold text-blue-600 mb-4">₹85.20 <span class="text-sm text-gray-500 font-normal">/liter</span></p>
+                            
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Quantity (Liters)</label>
+                                <div class="flex items-center space-x-3">
+                                    <button onclick="decreaseQuantity('petrol2')" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                        </svg>
+                                    </button>
+                                    <input type="number" id="petrol2Qty" value="10" min="1" max="100" class="w-20 text-center border border-gray-300 rounded-lg py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <button onclick="increaseQuantity('petrol2')" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="mt-2 p-2 bg-gray-50 rounded-lg">
+                                    <p class="text-sm text-gray-600">Total Price: <span id="petrol2Total" class="font-semibold text-gray-800">₹852</span></p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button onclick="orderNow('petrol2')" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                    Order Now
+                                </button>
+                                <button onclick="addToCart('petrol2')" class="flex-1 bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diesel Page -->
+            <div id="dieselPage" class="hidden p-4">
+                <div class="flex items-center mb-6">
+                    <button onclick="showPage('homePage')" class="p-2 hover:bg-gray-100 rounded-full mr-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Diesel</h2>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Diesel Product -->
+                    <div class="bg-white rounded-xl shadow-sm fuel-card">
+                        <div class="aspect-video bg-gradient-to-br from-green-400 to-green-600 rounded-t-xl flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <svg class="w-16 h-16 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                <p class="text-sm opacity-90">Premium Diesel</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg text-gray-800 mb-2">Premium Diesel</h3>
+                            <p class="text-2xl font-bold text-green-600 mb-4">₹75.80 <span class="text-sm text-gray-500 font-normal">/liter</span></p>
+                            
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Quantity (Liters)</label>
+                                <div class="flex items-center space-x-3">
+                                    <button onclick="decreaseQuantity('diesel1')" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                        </svg>
+                                    </button>
+                                    <input type="number" id="diesel1Qty" value="10" min="1" max="100" class="w-20 text-center border border-gray-300 rounded-lg py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <button onclick="increaseQuantity('diesel1')" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="mt-2 p-2 bg-gray-50 rounded-lg">
+                                    <p class="text-sm text-gray-600">Total Price: <span id="diesel1Total" class="font-semibold text-gray-800">₹758</span></p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button onclick="orderNow('diesel1')" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                    Order Now
+                                </button>
+                                <button onclick="addToCart('diesel1')" class="flex-1 bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Product Page -->
+            <div id="addProductPage" class="hidden p-4">
+                <div class="flex items-center mb-6">
+                    <button onclick="showPage('homePage')" class="p-2 hover:bg-gray-100 rounded-full mr-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Add Product</h2>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <div class="text-center text-gray-500 py-12">
+                        <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <p class="text-lg font-semibold mb-2">Add New Product</p>
+                        <p class="text-sm">This feature is coming soon!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Page -->
+            <div id="cartPage" class="hidden p-4">
+                <div class="flex items-center mb-6">
+                    <button onclick="showPage('homePage')" class="p-2 hover:bg-gray-100 rounded-full mr-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Cart</h2>
+                </div>
+                
+                <div id="cartItems" class="space-y-4 mb-6">
+                    <div class="bg-white rounded-xl p-4 shadow-sm text-center text-gray-500 py-12">
+                        <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5-5M17 21a2 2 0 100-4 2 2 0 000 4zM9 21a2 2 0 100-4 2 2 0 000 4z"></path>
+                        </svg>
+                        <p class="text-lg font-semibold mb-2">Your cart is empty</p>
+                        <p class="text-sm">Add some fuel products to get started!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Page -->
+            <div id="addressPage" class="hidden p-4">
+                <div class="flex items-center mb-6">
+                    <button onclick="showPage('homePage')" class="p-2 hover:bg-gray-100 rounded-full mr-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">My Addresses</h2>
+                </div>
+                
+                <div id="addressList" class="space-y-4">
+                    <!-- Current Address -->
+                    <div class="bg-white rounded-xl p-4 shadow-sm border-2 border-blue-200">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m0 0V11a1 1 0 011-1h2a1 1 0 011 1v10m0 0h3a1 1 0 001-1V10M9 21h6"></path>
+                                </svg>
+                                <span class="font-semibold text-blue-600">Home</span>
+                                <span class="bg-blue-100 text-blue-600 text-xs px-2 py-1 rounded-full">Current</span>
+                            </div>
+                            <button class="text-gray-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="font-medium text-gray-800 mb-1">John Doe</p>
+                        <p class="text-gray-600 text-sm">123 Main Street, Apartment 4B</p>
+                        <p class="text-gray-600 text-sm mb-2">Downtown, City 12345</p>
+                        <p class="text-gray-600 text-sm">📞 +91 98765 43210</p>
+                    </div>
+                    
+                    <!-- Work Address -->
+                    <div class="bg-white rounded-xl p-4 shadow-sm">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </svg>
+                                <span class="font-semibold text-gray-800">Work</span>
+                            </div>
+                            <button class="text-gray-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="font-medium text-gray-800 mb-1">John Doe</p>
+                        <p class="text-gray-600 text-sm">456 Business Plaza, Floor 8</p>
+                        <p class="text-gray-600 text-sm mb-2">Business District, City 12346</p>
+                        <p class="text-gray-600 text-sm">📞 +91 98765 43210</p>
+                    </div>
+                    
+                    <!-- Add New Address -->
+                    <button onclick="showAddressModal()" class="w-full bg-white rounded-xl p-4 shadow-sm border-2 border-dashed border-gray-300 hover:border-blue-400 transition-colors">
+                        <div class="flex items-center justify-center space-x-2 text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            <span class="font-medium">Add New Address</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Delivery Point Page -->
+            <div id="deliveryPage" class="hidden p-4">
+                <div class="flex items-center mb-6">
+                    <button onclick="showPage('homePage')" class="p-2 hover:bg-gray-100 rounded-full mr-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Delivery Point</h2>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Current Location Option -->
+                    <div class="bg-white rounded-xl p-4 shadow-sm">
+                        <button onclick="useCurrentLocation()" class="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-semibold text-gray-800">Use Current Location</p>
+                                <p class="text-sm text-gray-500">We'll deliver to your current GPS location</p>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <!-- Track Fuel Option -->
+                    <div class="bg-white rounded-xl p-4 shadow-sm">
+                        <button onclick="showMapTracking()" class="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                                </svg>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-semibold text-gray-800">See Where is My Fuel in Map</p>
+                                <p class="text-sm text-gray-500">Track your fuel delivery on live map</p>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <!-- Delivery Map -->
+                    <div id="deliveryMap" class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="aspect-video bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center relative">
+                            <div class="text-white text-center">
+                                <svg class="w-16 h-16 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                                </svg>
+                                <p class="text-sm opacity-90">Live Delivery Map</p>
+                            </div>
+                            
+                            <!-- Map Markers -->
+                            <div class="absolute top-4 left-4 w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+                            <div class="absolute bottom-4 right-4 w-4 h-4 bg-blue-500 rounded-full"></div>
+                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-yellow-400 rounded-full animate-bounce"></div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-gray-800 mb-2">Delivery Status</h3>
+                            <div class="space-y-2">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-gray-600">Order Confirmed</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-gray-600">Fuel Loaded</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+                                    <span class="text-sm text-gray-600">On the Way (5 mins away)</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 bg-gray-300 rounded-full"></div>
+                                    <span class="text-sm text-gray-400">Delivered</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-30">
+            <div class="max-w-md mx-auto px-4 py-2">
+                <div class="flex justify-around">
+                    <button onclick="showPage('homePage')" class="nav-btn p-3 text-blue-600" data-page="homePage">
+                        <svg class="w-6 h-6 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-9 9a1 1 0 001.414 1.414L2 12.414V17a1 1 0 001 1h3a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h3a1 1 0 001-1v-4.586l.293.293a1 1 0 001.414-1.414l-9-9z"></path>
+                        </svg>
+                        <span class="text-xs mt-1 block">Home</span>
+                    </button>
+                    <button onclick="showPage('addressPage')" class="nav-btn p-3 text-gray-400" data-page="addressPage">
+                        <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m0 0V11a1 1 0 011-1h2a1 1 0 011 1v10m0 0h3a1 1 0 001-1V10M9 21h6"></path>
+                        </svg>
+                        <span class="text-xs mt-1 block">Address</span>
+                    </button>
+                    <button onclick="showPage('addProductPage')" class="nav-btn p-3 text-gray-400" data-page="addProductPage">
+                        <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span class="text-xs mt-1 block">Add Product</span>
+                    </button>
+                    <button onclick="showPage('cartPage')" class="nav-btn p-3 text-gray-400" data-page="cartPage">
+                        <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5-5M17 21a2 2 0 100-4 2 2 0 000 4zM9 21a2 2 0 100-4 2 2 0 000 4z"></path>
+                        </svg>
+                        <span class="text-xs mt-1 block">Cart</span>
+                    </button>
+                    <button onclick="showPage('deliveryPage')" class="nav-btn p-3 text-gray-400" data-page="deliveryPage">
+                        <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span class="text-xs mt-1 block">Delivery</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Menu Modal -->
+    <div id="menuModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="absolute right-0 top-0 h-full w-80 bg-white slide-up">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-gray-800">Menu</h3>
+                    <button onclick="hideMenu()" class="p-2 hover:bg-gray-100 rounded-full">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="space-y-2">
+                    <button class="w-full flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                        </svg>
+                        <span class="text-gray-800">My Orders</span>
+                    </button>
+                    
+                    <button class="w-full flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                        <span class="text-gray-800">My Wishlist</span>
+                    </button>
+                    
+                    <button class="w-full flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span class="text-gray-800">My Account</span>
+                    </button>
+                    
+                    <button class="w-full flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4.343 12.344l7.539 7.539a2.25 2.25 0 003.182 0l7.539-7.539a2.25 2.25 0 000-3.182L15.464 1.025a2.25 2.25 0 00-3.182 0L4.343 9.162a2.25 2.25 0 000 3.182z"></path>
+                        </svg>
+                        <span class="text-gray-800">My Notifications</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fuel prices
+        const fuelPrices = {
+            petrol1: 82.50,
+            petrol2: 85.20,
+            diesel1: 75.80
+        };
+
+        // Cart storage
+        let cart = [];
+        let selectedAddressType = 'home';
+        let currentOrderTotal = 0;
+
+        function sendOTP() {
+            const email = document.getElementById('loginInput').value;
+            const password = document.getElementById('passwordInput').value;
+            
+            if (email && password) {
+                document.getElementById('otpSentTo').textContent = email;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('otpScreen').classList.remove('hidden');
+                
+                // Auto-focus first OTP input
+                document.querySelector('.otp-input').focus();
+            } else {
+                alert('Please enter both email/phone and password');
+            }
+        }
+
+        function moveToNext(current, nextIndex) {
+            if (current.value.length === 1 && nextIndex <= 4) {
+                const nextInput = document.querySelectorAll('.otp-input')[nextIndex];
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+        }
+
+        function verifyOTP() {
+            const otpInputs = document.querySelectorAll('.otp-input');
+            let otp = '';
+            otpInputs.forEach(input => {
+                otp += input.value;
+            });
+            
+            if (otp.length === 4) {
+                document.getElementById('otpScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+            } else {
+                alert('Please enter complete 4-digit OTP');
+            }
+        }
+
+        function resendOTP() {
+            alert('OTP resent successfully!');
+            // Clear existing OTP inputs
+            document.querySelectorAll('.otp-input').forEach(input => {
+                input.value = '';
+            });
+            document.querySelector('.otp-input').focus();
+        }
+
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = ['homePage', 'petrolPage', 'dieselPage', 'addProductPage', 'cartPage', 'deliveryPage', 'addressPage'];
+            pages.forEach(page => {
+                document.getElementById(page).classList.add('hidden');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            // Hide search suggestions when changing pages
+            hideSearchSuggestions();
+            
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600');
+                btn.classList.add('text-gray-400');
+            });
+            
+            const activeBtn = document.querySelector(`[data-page="${pageId}"]`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-gray-400');
+                activeBtn.classList.add('text-blue-600');
+            }
+        }
+
+        function showMenu() {
+            document.getElementById('menuModal').classList.remove('hidden');
+        }
+
+        function hideMenu() {
+            document.getElementById('menuModal').classList.add('hidden');
+        }
+
+        function increaseQuantity(productId) {
+            const input = document.getElementById(productId + 'Qty');
+            const currentValue = parseInt(input.value);
+            input.value = currentValue + 1;
+            updateTotal(productId);
+        }
+
+        function decreaseQuantity(productId) {
+            const input = document.getElementById(productId + 'Qty');
+            const currentValue = parseInt(input.value);
+            if (currentValue > 1) {
+                input.value = currentValue - 1;
+                updateTotal(productId);
+            }
+        }
+
+        function updateTotal(productId) {
+            const quantity = parseInt(document.getElementById(productId + 'Qty').value);
+            const price = fuelPrices[productId];
+            const total = (quantity * price).toFixed(2);
+            document.getElementById(productId + 'Total').textContent = '₹' + total;
+        }
+
+        function orderNow(productId) {
+            const quantity = parseInt(document.getElementById(productId + 'Qty').value);
+            const price = fuelPrices[productId];
+            const total = (quantity * price).toFixed(2);
+            
+            currentOrderTotal = parseFloat(total);
+            document.getElementById('paymentSubtotal').textContent = '₹' + total;
+            document.getElementById('paymentTotal').textContent = '₹' + (currentOrderTotal + 50).toFixed(2);
+            
+            showPaymentModal();
+        }
+
+        function addToCart(productId) {
+            const quantity = parseInt(document.getElementById(productId + 'Qty').value);
+            const price = fuelPrices[productId];
+            
+            const cartItem = {
+                id: productId,
+                quantity: quantity,
+                price: price,
+                total: (quantity * price).toFixed(2)
+            };
+            
+            cart.push(cartItem);
+            alert(`Added to cart!\nQuantity: ${quantity}L\nTotal: ₹${cartItem.total}`);
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="bg-white rounded-xl p-4 shadow-sm text-center text-gray-500 py-12">
+                        <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5-5M17 21a2 2 0 100-4 2 2 0 000 4zM9 21a2 2 0 100-4 2 2 0 000 4z"></path>
+                        </svg>
+                        <p class="text-lg font-semibold mb-2">Your cart is empty</p>
+                        <p class="text-sm">Add some fuel products to get started!</p>
+                    </div>
+                `;
+            } else {
+                let cartHTML = '';
+                cart.forEach((item, index) => {
+                    cartHTML += `
+                        <div class="bg-white rounded-xl p-4 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-semibold text-gray-800">${item.id}</h3>
+                                    <p class="text-sm text-gray-600">${item.quantity}L × ₹${item.price}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-lg">₹${item.total}</p>
+                                    <button onclick="removeFromCart(${index})" class="text-red-500 text-sm">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                const totalAmount = cart.reduce((sum, item) => sum + parseFloat(item.total), 0).toFixed(2);
+                cartHTML += `
+                    <div class="bg-blue-600 text-white rounded-xl p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-lg font-semibold">Total Amount</span>
+                            <span class="text-2xl font-bold">₹${totalAmount}</span>
+                        </div>
+                        <button onclick="proceedToCheckout()" class="w-full bg-white text-blue-600 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                            Proceed to Checkout
+                        </button>
+                    </div>
+                `;
+                
+                cartItems.innerHTML = cartHTML;
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+        }
+
+        function proceedToCheckout() {
+            const totalAmount = cart.reduce((sum, item) => sum + parseFloat(item.total), 0).toFixed(2);
+            currentOrderTotal = parseFloat(totalAmount);
+            document.getElementById('paymentSubtotal').textContent = '₹' + totalAmount;
+            document.getElementById('paymentTotal').textContent = '₹' + (currentOrderTotal + 50).toFixed(2);
+            
+            showPaymentModal();
+        }
+
+        function showPaymentModal() {
+            document.getElementById('paymentModal').classList.remove('hidden');
+        }
+
+        function hidePaymentModal() {
+            document.getElementById('paymentModal').classList.add('hidden');
+        }
+
+        function selectPayment(method) {
+            const total = (currentOrderTotal + 50).toFixed(2);
+            
+            if (method === 'online') {
+                alert(`Redirecting to online payment...\nTotal Amount: ₹${total}\n\nThis is a demo - payment gateway integration required.`);
+            } else if (method === 'cash') {
+                alert(`Order confirmed with Cash on Delivery!\nTotal Amount: ₹${total}\n\nYour fuel will be delivered soon!`);
+            }
+            
+            hidePaymentModal();
+            
+            // Clear cart after successful order
+            cart = [];
+            updateCartDisplay();
+        }
+
+        function showAddressModal() {
+            document.getElementById('addAddressModal').classList.remove('hidden');
+        }
+
+        function hideAddressModal() {
+            document.getElementById('addAddressModal').classList.add('hidden');
+            // Reset form
+            document.getElementById('addressName').value = '';
+            document.getElementById('addressLocation').value = '';
+            document.getElementById('addressPhone').value = '';
+            selectAddressType('home');
+        }
+
+        function selectAddressType(type) {
+            selectedAddressType = type;
+            
+            // Reset all buttons
+            ['homeTypeBtn', 'workTypeBtn', 'otherTypeBtn'].forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                btn.classList.remove('bg-blue-500', 'text-white');
+                btn.classList.add('border-gray-300');
+            });
+            
+            // Highlight selected button
+            const selectedBtn = document.getElementById(type + 'TypeBtn');
+            selectedBtn.classList.add('bg-blue-500', 'text-white');
+            selectedBtn.classList.remove('border-gray-300');
+        }
+
+        function saveAddress() {
+            const name = document.getElementById('addressName').value;
+            const location = document.getElementById('addressLocation').value;
+            const phone = document.getElementById('addressPhone').value;
+            
+            if (name && location && phone) {
+                alert(`Address saved successfully!\nName: ${name}\nType: ${selectedAddressType}\nLocation: ${location}\nPhone: ${phone}`);
+                hideAddressModal();
+                
+                // Add new address to the list (in a real app, this would be saved to backend)
+                addAddressToList(name, location, phone, selectedAddressType);
+            } else {
+                alert('Please fill in all fields');
+            }
+        }
+
+        function addAddressToList(name, location, phone, type) {
+            const addressList = document.getElementById('addressList');
+            const addButton = addressList.lastElementChild;
+            
+            const typeIcons = {
+                home: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m0 0V11a1 1 0 011-1h2a1 1 0 011 1v10m0 0h3a1 1 0 001-1V10M9 21h6',
+                work: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
+                other: 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z'
+            };
+            
+            const newAddress = document.createElement('div');
+            newAddress.className = 'bg-white rounded-xl p-4 shadow-sm';
+            newAddress.innerHTML = `
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${typeIcons[type]}"></path>
+                        </svg>
+                        <span class="font-semibold text-gray-800 capitalize">${type}</span>
+                    </div>
+                    <button class="text-gray-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                        </svg>
+                    </button>
+                </div>
+                <p class="font-medium text-gray-800 mb-1">${name}</p>
+                <p class="text-gray-600 text-sm mb-2">${location}</p>
+                <p class="text-gray-600 text-sm">📞 ${phone}</p>
+            `;
+            
+            addressList.insertBefore(newAddress, addButton);
+        }
+
+        // Initialize quantity change listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            ['petrol1', 'petrol2', 'diesel1'].forEach(productId => {
+                const input = document.getElementById(productId + 'Qty');
+                if (input) {
+                    input.addEventListener('input', function() {
+                        updateTotal(productId);
+                    });
+                    updateTotal(productId); // Initial calculation
+                }
+            });
+        });
+
+        function showSearchSuggestions() {
+            document.getElementById('searchSuggestions').classList.remove('hidden');
+        }
+
+        function hideSearchSuggestions() {
+            document.getElementById('searchSuggestions').classList.add('hidden');
+        }
+
+        function selectStation(stationName) {
+            document.getElementById('searchInput').value = stationName;
+            hideSearchSuggestions();
+            alert(`Selected: ${stationName}\nYou can now browse their fuel options!`);
+        }
+
+        function useCurrentLocation() {
+            alert('Using current location...\nWe will deliver fuel to your current GPS coordinates.\nLocation detected: 123 Main Street, Downtown');
+        }
+
+        function showMapTracking() {
+            alert('Opening live map tracking...\nYour delivery driver is 5 minutes away!');
+            
+            // Show the map with enhanced animation
+            const mapElement = document.getElementById('deliveryMap');
+            mapElement.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('menuModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideMenu();
+            }
+        });
+
+        document.getElementById('paymentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hidePaymentModal();
+            }
+        });
+
+        document.getElementById('addAddressModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideAddressModal();
+            }
+        });
+
+        // Close search suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            const searchContainer = e.target.closest('.relative');
+            const searchSuggestions = document.getElementById('searchSuggestions');
+            
+            if (!searchContainer && !searchSuggestions.classList.contains('hidden')) {
+                hideSearchSuggestions();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97e8508ff3563e10',t:'MTc1Nzc3MzUzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
